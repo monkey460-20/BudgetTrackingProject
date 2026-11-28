@@ -81,7 +81,7 @@ def addTransaction(data, type):
     id = data["nextID"]
     data["transactions"].append({id: [{'amount': amount},{'category': category},{'type': type},{'description': desc},{'date': date}]})
 
-##--------------------Input Helpers#--------------------
+#--------------------Input Helpers--------------------
 def chooseCategory(data):
     """Let the user pick an existing category or type a new one."""
     used = {t["category"] for t in data["transactions"] if t["type"] == "expense"}
@@ -97,6 +97,45 @@ def chooseCategory(data):
             return raw.title()
         print("Invalid choice. Try again.")
 
+#--------------------Core features--------------------
+def monthlyReport(data):
+    """Generate a summary report for a month."""
+    print("\n--- Monthly Report ---")
+    month = getMonth("Month (YYYY-MM, blank for current): ")
+    items = [t for t in data["transactions"] if t["date"].startswith(month)]
+    if not items:
+        print(f"No transactions recorded for {month}.")
+        return
+
+    income = sum(t["amount"] for t in items if t["type"] == "income")
+    expenses = sum(t["amount"] for t in items if t["type"] == "expense")
+    net = income - expenses
+
+    print(f"\n===== Report for {month} =====")
+    print(f"Total income:    ${income:,.2f}")
+    print(f"Total expenses:  ${expenses:,.2f}")
+    print(f"Net savings:     ${net:,.2f}" + ("  (deficit)" if net < 0 else ""))
+    if income > 0:
+        print(f"Savings rate:    {net / income * 100:.1f}%")
+
+    by_category = {}
+    for t in items:
+        if t["type"] == "expense":
+            by_category[t["category"]] = by_category.get(t["category"], 0) + t["amount"]
+
+    if by_category:
+        print("\nSpending by category:")
+        for category, total in sorted(by_category.items(), key=lambda x: -x[1]):
+            share = total / expenses * 100
+            line = f"  {category:<16} ${total:>10,.2f}  ({share:4.1f}%)"
+            budget = data["budgets"].get(category)
+            if budget:
+                status = "OVER budget" if total > budget else "within budget"
+                line += f"  [budget ${budget:,.2f}: {status}]"
+            print(line)
+
+        top = max(by_category, key=by_category.get)
+        print(f"\nBiggest spending category: {top} (${by_category[top]:,.2f})")
 
 #--------------------Main menu--------------------
 MENU = '''
