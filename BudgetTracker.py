@@ -54,10 +54,9 @@ def printCatgeory():
         return printCatgeory()
     
     amount = input("Enter amount spent/earned: ")
-
-    if(amount.isdecimal()):
-        amount = math.round(float(amount),2)
-    else:
+    try:
+        amount = round(float(amount),2)
+    except ValueError:
         print(f"Please enter a valid number")
         return printCatgeory()
     
