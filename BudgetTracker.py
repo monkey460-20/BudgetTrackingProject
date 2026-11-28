@@ -33,10 +33,24 @@ def saveData(data):
     except OSError as e:
         print(f"Error: could not save data ({e}).")
 
+##--------------------Input Helpers#--------------------
+def chooseCategory(data):
+    """Let the user pick an existing category or type a new one."""
+    used = {t["category"] for t in data["transactions"] if t["type"] == "expense"}
+    categories = sorted(set(defaultCategories) | used | set(data["budgets"]))
+    print("\nCategories:")
+    for i, name in enumerate(categories, 1):
+        print(f"  {i}. {name}")
+    while True:
+        raw = input("Choose a number or type a new category name: ").strip()
+        if raw.isdigit() and 1 <= int(raw) <= len(categories):
+            return categories[int(raw) - 1]
+        if raw and not raw.isdigit():
+            return raw.title()
+        print("Invalid choice. Try again.")
 
-# ---------------------------------------------------------------------------
-# Main menu
-# ---------------------------------------------------------------------------
+
+#--------------------Main menu--------------------
 MENU = '''
 ==============================
         POCKETLEDGER
@@ -84,3 +98,4 @@ if __name__ == "__main__":
     try:
         main()
     except (KeyboardInterrupt, EOFError):
+        print("\nExiting PocketLedger. Goodbye!")
