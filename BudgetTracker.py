@@ -1,6 +1,7 @@
 import json
 import os
 from datetime import datetime
+import math
 
 dataFile = "pocketledgerData.json"
 warningThreshold = 0.80  # warns when 80% of a category budget is used
@@ -32,6 +33,54 @@ def saveData(data):
             json.dump(data, f, indent=2)
     except OSError as e:
         print(f"Error: could not save data ({e}).")
+
+# ---------------------------------------------------------------------------
+# addTransaction
+# ---------------------------------------------------------------------------
+def printCatgeory():
+    """Prompts the user to input the details of a transaction"""
+    defaultCategoriesLength = len(defaultCategories)
+    print("==============================")
+    print("       CHOOSE  CATEGORY       ")
+    print("==============================")
+    for i in range(defaultCategoriesLength):
+        print(f" {i+1}. {defaultCategories[i]}")
+    category = input(f"\nChoose a category (1-{defaultCategoriesLength}): ")
+
+    if(category.isdigit() and (int(category)-1) in range(defaultCategoriesLength)):
+        category = defaultCategories[int(category)-1]
+    else:
+        print(f"Please enter a valid number from (1-{defaultCategoriesLength})")
+        return printCatgeory()
+    
+    amount = input("Enter amount spent/earned: ")
+
+    if(amount.isdecimal()):
+        amount = math.round(float(amount),2)
+    else:
+        print(f"Please enter a valid number")
+        return printCatgeory()
+    
+    desc = input("Enter description: ")
+
+    date = input("Enter date in form of (MM-DD-YYYY): ")
+    try:
+        date = datetime.strptime(date,"%m-%d-%Y").strftime("%m-%d-%Y")
+    except ValueError:
+        print("Invalid date, defaulting to today's date.")
+        date = datetime.today().strftime("%m-%d-%Y")
+    return category,date,amount,desc
+
+
+
+def addTransaction(data, type):
+    """adds transaction to list of transactions"""
+    category, date, amount, desc = printCatgeory()
+    if(category == 0):
+        return
+    data["nextID"]+=1
+    id = data["nextID"]
+    data["transactions"].append({id: [{'amount': amount},{'category': category},{'type': type},{'description': desc},{'date': date}]})
 
 ##--------------------Input Helpers#--------------------
 def chooseCategory(data):
