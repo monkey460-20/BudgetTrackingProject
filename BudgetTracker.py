@@ -81,23 +81,30 @@ def addTransaction(data, type):
     data["nextID"]+=1
     id = data["nextID"]
     data["transactions"][id] = ({'id': id, 'amount': amount,'category': category,'type': type,'description': desc,'date': date})
+    saveData(data)
 
 def deleteTransaction(data):
     """ deletes transaction given id """
-    print(data['transactions'])
     id_list = [key for dict in data['transactions'] for key in dict]
-    print(id_list)
     id = input("Please enter the id of the transaction you would like to delete: ")
-    if(not id.isdigit()):
+    if(not id.isdigit() or id not in id_list):
         print("Invalid ID")
-        return deleteTransaction(data)
-    id = data['transactions'][1]
-    if(id not in id_list):
-        print("Invalid ID")
-        return deleteTransaction(data)
-    confirm = input("Are you you would like to delete this transaction?: ")
-    if(True):
-        t = 1
+        return
+    t = data['transactions'][id]
+    print(f"\n{'ID':<5}{'Date':<12}{'Type':<9}{'Category':<16}"
+              f"{'Amount':>11}  Description")
+    print("-" * 70)
+    sign = "+" if t["type"] == "income" else "-"
+    print(f"{t['id']:<5}{t['date']:<12}{t['type']:<9}{t['category']:<16}"
+          f"{sign + '$' + format(t['amount'], ',.2f'):>11}  {t['description']}")
+    confirm = input("Are you you would like to delete this transaction? (y/n): ")
+    if(confirm == 'y'):
+        data['transactions'].pop(id)
+        print(f"Transaction id: ({id}) removed successfully")
+    else:
+        print(f"Transaction id: ({id}) not removed.")
+    saveData(data)
+        
 #--------------------Input Helpers--------------------
 def chooseCategory(data):
     """Let the user pick an existing category or type a new one."""
@@ -124,7 +131,6 @@ def viewTransactions(data):
     if not items:
         print("No transactions found.")
         return
-    print(items.items())
     items = sorted(items.items(), key=lambda t: (t[1]['date'],t[1]['id']))
     print(f"\n{'ID':<5}{'Date':<12}{'Type':<9}{'Category':<16}"
           f"{'Amount':>11}  Description")
