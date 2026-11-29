@@ -36,6 +36,7 @@ def saveData(data):
 
 # ---------------------------------------------------------------------------
 # addTransaction
+# delete transaction
 # ---------------------------------------------------------------------------
 def printCatgeory():
     """Prompts the user to input the details of a transaction"""
@@ -79,7 +80,7 @@ def addTransaction(data, type):
         return
     data["nextID"]+=1
     id = data["nextID"]
-    data["transactions"].append({id: [{'amount': amount},{'category': category},{'type': type},{'description': desc},{'date': date}]})
+    data["transactions"].append({id: {'amount': amount,'category': category,'type': type,'description': desc,'date': date}})
 
 #--------------------Input Helpers--------------------
 def chooseCategory(data):
@@ -107,15 +108,18 @@ def viewTransactions(data):
     if not items:
         print("No transactions found.")
         return
-
-    items = sorted(items, key=lambda t: (t["date"], t["id"]))
+    #items = sorted(items , key=sortKey)
+    items = sorted(items, key=lambda t: (t[list(t)[0]]['date'],t[list(t)[0]]))
     print(f"\n{'ID':<5}{'Date':<12}{'Type':<9}{'Category':<16}"
           f"{'Amount':>11}  Description")
     print("-" * 70)
     for t in items:
+        id = list(t)[0]
+        t = t[id]
         sign = "+" if t["type"] == "income" else "-"
-        print(f"{t['id']:<5}{t['date']:<12}{t['type']:<9}{t['category']:<16}"
+        print(f"{id:<5}{t['date']:<12}{t['type']:<9}{t['category']:<16}"
               f"{sign + '$' + format(t['amount'], ',.2f'):>11}  {t['description']}")
+
 
 #--------------------Core features--------------------
 def monthlyReport(data):
