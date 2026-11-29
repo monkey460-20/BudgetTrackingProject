@@ -97,6 +97,26 @@ def chooseCategory(data):
             return raw.title()
         print("Invalid choice. Try again.")
 
+def viewTransactions(data):
+    """Show transactions, optionally filtered by month."""
+    print("\n--- Transactions ---")
+    raw = input("Month to view (YYYY-MM, blank for all): ").strip()
+    items = data["transactions"]
+    if raw:
+        items = [t for t in items if t["date"].startswith(raw)]
+    if not items:
+        print("No transactions found.")
+        return
+
+    items = sorted(items, key=lambda t: (t["date"], t["id"]))
+    print(f"\n{'ID':<5}{'Date':<12}{'Type':<9}{'Category':<16}"
+          f"{'Amount':>11}  Description")
+    print("-" * 70)
+    for t in items:
+        sign = "+" if t["type"] == "income" else "-"
+        print(f"{t['id']:<5}{t['date']:<12}{t['type']:<9}{t['category']:<16}"
+              f"{sign + '$' + format(t['amount'], ',.2f'):>11}  {t['description']}")
+
 #--------------------Core features--------------------
 def monthlyReport(data):
     """Generate a summary report for a month."""
