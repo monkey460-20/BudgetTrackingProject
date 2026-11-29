@@ -108,7 +108,7 @@ def viewTransactions(data):
     if not items:
         print("No transactions found.")
         return
-    #items = sorted(items , key=sortKey)
+
     items = sorted(items, key=lambda t: (t[list(t)[0]]['date'],t[list(t)[0]]))
     print(f"\n{'ID':<5}{'Date':<12}{'Type':<9}{'Category':<16}"
           f"{'Amount':>11}  Description")
