@@ -17,13 +17,13 @@ def loadData():
         try:
             with open(dataFile, "r", encoding="utf-8") as f:
                 data = json.load(f)
-            data.setdefault("transactions", [])
+            data.setdefault("transactions", {})
             data.setdefault("budgets", {})
             data.setdefault("nextID", 1)
             return data
         except (json.JSONDecodeError, OSError):
             print("Warning: could not read data file. Starting fresh.")
-    return {"transactions": [], "budgets": {}, "nextID": 1}
+    return {"transactions": {}, "budgets": {}, "nextID": 1}
 
 
 def saveData(data):
@@ -80,8 +80,24 @@ def addTransaction(data, type):
         return
     data["nextID"]+=1
     id = data["nextID"]
-    data["transactions"].append({id: {'amount': amount,'category': category,'type': type,'description': desc,'date': date}})
+    data["transactions"][id] = ({'id': id, 'amount': amount,'category': category,'type': type,'description': desc,'date': date})
 
+def deleteTransaction(data):
+    """ deletes transaction given id """
+    print(data['transactions'])
+    id_list = [key for dict in data['transactions'] for key in dict]
+    print(id_list)
+    id = input("Please enter the id of the transaction you would like to delete: ")
+    if(not id.isdigit()):
+        print("Invalid ID")
+        return deleteTransaction(data)
+    id = data['transactions'][1]
+    if(id not in id_list):
+        print("Invalid ID")
+        return deleteTransaction(data)
+    confirm = input("Are you you would like to delete this transaction?: ")
+    if(True):
+        t = 1
 #--------------------Input Helpers--------------------
 def chooseCategory(data):
     """Let the user pick an existing category or type a new one."""
@@ -108,16 +124,15 @@ def viewTransactions(data):
     if not items:
         print("No transactions found.")
         return
-
-    items = sorted(items, key=lambda t: (t[list(t)[0]]['date'],t[list(t)[0]]))
+    print(items.items())
+    items = sorted(items.items(), key=lambda t: (t[1]['date'],t[1]['id']))
     print(f"\n{'ID':<5}{'Date':<12}{'Type':<9}{'Category':<16}"
           f"{'Amount':>11}  Description")
     print("-" * 70)
     for t in items:
-        id = list(t)[0]
-        t = t[id]
+        t=t[1]
         sign = "+" if t["type"] == "income" else "-"
-        print(f"{id:<5}{t['date']:<12}{t['type']:<9}{t['category']:<16}"
+        print(f"{t['id']:<5}{t['date']:<12}{t['type']:<9}{t['category']:<16}"
               f"{sign + '$' + format(t['amount'], ',.2f'):>11}  {t['description']}")
 
 
