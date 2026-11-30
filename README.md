@@ -12,9 +12,11 @@ This README captures the direction discussed by the team and highlights decision
 - Warn users before they exceed a budget, not only afterward.
 - Keep transaction identifiers stable so records can be safely viewed and deleted.
 
-## Planned user experience
+## User flow
 
-The program presents a numbered terminal menu:
+### Starting the program
+
+When PocketLedger starts, it loads the user's saved transactions and budgets from `pocketledgerData.json`. If the user has not run the program before, it starts with an empty ledger. The user is then shown the main menu:
 
 1. Add an expense
 2. Add income
@@ -25,7 +27,30 @@ The program presents a numbered terminal menu:
 7. View a monthly report
 8. Save and exit
 
-Invalid input should display a helpful message and return the user to the relevant prompt or main menu rather than crashing.
+### Logging a transaction
+
+Adding a transaction is the central user flow:
+
+1. The user chooses **Add an expense** or **Add income** from the main menu.
+2. The user enters the amount, category, optional description, and date.
+3. PocketLedger validates the entries and asks again when an entry is invalid.
+4. PocketLedger assigns a unique ID and records whether the transaction is income or an expense.
+5. The transaction is saved to `pocketledgerData.json` immediately.
+6. The user sees a confirmation and returns to the main menu.
+
+The user does not need to manually manage the JSON file. All other features read the saved transactions and either filter, total, display, or delete them.
+
+### Reviewing and deleting transactions
+
+The user can view all saved transactions or select a month to view. Transactions are displayed in chronological order with their IDs and details. To delete a transaction, the user enters its ID, reviews the matching transaction, and confirms the deletion. A confirmed deletion is saved immediately.
+
+### Budgets and reports
+
+The user can set budgets, review budget progress, and generate a report for a selected month. These features calculate their results from the saved expense and income transactions; they do not create a separate transaction history.
+
+### Leaving the program
+
+Choosing **Save and exit** saves the current data and closes PocketLedger. Invalid input should display a helpful message and return the user to the relevant prompt or main menu rather than crashing.
 
 ## Features
 
