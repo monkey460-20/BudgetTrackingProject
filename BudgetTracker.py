@@ -38,28 +38,16 @@ def saveData(data):
 # addTransaction
 # delete transaction
 # ---------------------------------------------------------------------------
-def printCatgeory():
+def getTransaction(data):
     """Prompts the user to input the details of a transaction"""
-    defaultCategoriesLength = len(defaultCategories)
-    print("==============================")
-    print("       CHOOSE  CATEGORY       ")
-    print("==============================")
-    for i in range(defaultCategoriesLength):
-        print(f" {i+1}. {defaultCategories[i]}")
-    category = input(f"\nChoose a category (1-{defaultCategoriesLength}): ")
-
-    if(category.isdigit() and (int(category)-1) in range(defaultCategoriesLength)):
-        category = defaultCategories[int(category)-1]
-    else:
-        print(f"Please enter a valid number from (1-{defaultCategoriesLength})")
-        return printCatgeory()
+    category = chooseCategory(data)
     
     amount = input("Enter amount spent/earned: ")
     try:
         amount = round(float(amount),2)
     except ValueError:
         print(f"Please enter a valid number")
-        return printCatgeory()
+        return getTransaction()
     
     desc = input("Enter description: ")
 
@@ -75,7 +63,7 @@ def printCatgeory():
 
 def addTransaction(data, type):
     """adds transaction to list of transactions"""
-    category, date, amount, desc = printCatgeory()
+    category, date, amount, desc = getTransaction(data)
     if(category == 0):
         return
     data["nextID"]+=1
@@ -108,7 +96,7 @@ def deleteTransaction(data):
 #--------------------Input Helpers--------------------
 def chooseCategory(data):
     """Let the user pick an existing category or type a new one."""
-    used = {t["category"] for t in data["transactions"] if t["type"] == "expense"}
+    used = {t["category"] for t in data["transactions"].values() if t["type"] == "expense"}
     categories = sorted(set(defaultCategories) | used | set(data["budgets"]))
     print("\nCategories:")
     for i, name in enumerate(categories, 1):
