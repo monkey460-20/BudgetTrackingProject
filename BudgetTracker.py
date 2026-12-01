@@ -15,10 +15,20 @@ import math
 dataFile = "pocketledgerData.json"
 warningThreshold = 0.80  # warns when 80% of a category budget is used
 
-defaultCategories = ["Food","Rent","Transportation","Entertainment","Utilities","Health","Shopping","Other"]
+defaultCategories = [
+    "Food",
+    "Rent",
+    "Transportation",
+    "Entertainment",
+    "Utilities",
+    "Health",
+    "Shopping",
+    "Other",
+]
 
 # ---------------------------------------------------------------------------
 # This is basically where all the data is stored so the program actually remember your budget and stuff
+
 
 def loadData():
     """Load saved data from disk, or return an empty structure."""
@@ -37,6 +47,7 @@ def loadData():
             print("Warning: could not read data file. Starting fresh.")
     return {"transactions": {}, "budgets": {}, "nextID": 1}
 
+
 def saveData(data):
     """Write data to disk."""
     try:
@@ -44,6 +55,7 @@ def saveData(data):
             json.dump(data, f, indent=2)
     except OSError as e:
         print(f"Error: could not save data ({e}).")
+
 
 # ---------------------------------------------------------------------------
 # addTransaction
@@ -58,6 +70,7 @@ def getTransaction(data, kind):
         "Enter date in form of (YYYY-MM-DD or press enter for today): "
     )
     return category, date, amount, desc
+
 
 # --------------------Input Helpers--------------------
 def chooseCategory(data):
@@ -79,6 +92,7 @@ def chooseCategory(data):
             return raw.title()
         print("Invalid choice. Try again.")
 
+
 def getAmount():
     while True:
         raw = input("Enter amount: $").strip().replace("$", "").replace(",", "")
@@ -92,6 +106,7 @@ def getAmount():
             continue
         return amt
 
+
 def getMonth(query):
     while True:
         raw = input(f"Month to view (YYYY-MM, blank for {query}): ").strip()
@@ -104,6 +119,7 @@ def getMonth(query):
         except ValueError:
             print("Use the format YYYY-MM (e.g., 2026-10).")
 
+
 def getDate(prompt):
     """Prompt for a date in YYYY-MM-DD format. Blank means today."""
     while True:
@@ -115,12 +131,17 @@ def getDate(prompt):
         except ValueError:
             print("Use the format YYYY-MM-DD (e.g., 2026-10-29).")
 
+
 # --------------------Core features--------------------
 def monthSpending(data, month, category):
     return sum(
-        t["amount"] for t in data["transactions"].values()
-        if t["type"] == "expense" and t["category"] == category and t["date"].startswith(month)
+        t["amount"]
+        for t in data["transactions"].values()
+        if t["type"] == "expense"
+        and t["category"] == category
+        and t["date"].startswith(month)
     )
+
 
 def monthlyReport(data):
     """Generate a summary report for a month."""
@@ -165,6 +186,7 @@ def monthlyReport(data):
         top = max(by_category, key=by_category.get)
         print(f"\nBiggest spending category: {top} (${by_category[top]:,.2f})")
 
+
 def addTransaction(data, kind):
     """adds transaction to list of transactions"""
     category, date, amount, desc = getTransaction(data, kind)
@@ -182,6 +204,30 @@ def addTransaction(data, kind):
     print(f"Saved {kind}: ${amount:,.2f} in category '{category}' on {date}.")
     if kind == "expense":
         checkBudgetWarning(data, category, date)
+
+
+def checkBudgetWarning(data, category, date):
+    # no budget means no limit
+    limit = data["budgets"].get(category, float("inf"))
+    month = datetime.strptime(date, "%Y-%m-%d").strftime("%Y-%m")
+
+    current_spend = sum(
+        t["amount"]
+        for t in data["transactions"].values()
+        if (
+            t["type"] == "expense"
+            and t["category"] == category
+            and t["date"].startswith(month)
+        )
+    )
+
+    print(f"Current budget for {category} is ${limit:.2f}")
+    print(f"Current spend for {category} is ${current_spend:.2f}")
+    if current_spend < limit:
+        print("Within Budget.")
+    else:
+        print("Over Budget.")
+
 
 def viewTransactions(data):
     """Show transactions, optionally filtered by month."""
@@ -205,6 +251,7 @@ def viewTransactions(data):
             f"{t['id']:<5}{t['date']:<12}{t['type']:<9}{t['category']:<16}"
             f"{sign + '$' + format(t['amount'], ',.2f'):>11}  {t['description']}"
         )
+
 
 def deleteTransaction(data):
     """deletes transaction given id"""
@@ -235,6 +282,7 @@ def deleteTransaction(data):
     else:
         print(f"Transaction id: ({transId}) not removed.")
 
+
 def viewBudget(data):
     budgets = data["budgets"]
     if len(budgets) <= 0:
@@ -248,11 +296,13 @@ def viewBudget(data):
             f"{category:<16} {progressBar(spent, budget)} ${spent:,.2f} / ${budget:,.2f}"
         )
 
+
 def setBudget(data):
     cata = chooseCategory(data)
     amount = getAmount()
     data["budgets"][cata] = amount
     saveData(data)
+
 
 def progressBar(spent, budget, width=20):
     """Return a text progress bar for spending vs. budget."""
@@ -261,6 +311,7 @@ def progressBar(spent, budget, width=20):
     bar = "#" * filled + "-" * (width - filled)
     flag = " OVER" if ratio > 1 else ""
     return f"[{bar}] {ratio * 100:5.1f}%{flag}"
+
 
 # --------------------Main menu--------------------
 MENU = """
@@ -277,6 +328,7 @@ MENU = """
  8. Total Spending for a Month,
  9. Exit
 """
+
 
 def main():
     data = loadData()
@@ -305,6 +357,7 @@ def main():
             action()
         else:
             print("Invalid option. Please enter a number from 1 to 9.")
+
 
 if __name__ == "__main__":
     try:

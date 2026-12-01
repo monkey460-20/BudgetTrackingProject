@@ -1,0 +1,40 @@
+{
+  "transactions": {
+    "1": {
+      "id": 1,
+      "amount": 50.0,
+      "category": "Entertainment",
+      "type": "expense",
+      "description": "",
+      "date": "2026-11-30"
+    },
+    "2": {
+      "id": 2,
+      "amount": 100.0,
+      "category": "Entertainment",
+      "type": "expense",
+      "description": "",
+      "date": "2026-11-30"
+    },
+    "3": {
+      "id": 3,
+      "amount": 1.0,
+      "category": "Entertainment",
+      "type": "expense",
+      "description": "",
+      "date": "2026-11-30"
+    },
+    "4": {
+      "id": 4,
+      "amount": 1.0,
+      "category": "Entertainment",
+      "type": "expense",
+      "description": "",
+      "date": "2026-11-30"
+    }
+  },
+  "budgets": {
+    "Entertainment": 200.0
+  },
+  "nextID": 5
+}
