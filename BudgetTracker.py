@@ -10,7 +10,7 @@
 from ast import While
 import json
 import os
-from datetime import datetime
+from datetime import date, datetime
 import math
 
 dataFile = "pocketledgerData.json"
@@ -211,15 +211,11 @@ def viewBudget(data):
     if(len(budgets) <= 0):
         print('There are currently no budgets set, please set a budget.')
         return
-    
-    total = 0
-    for amount in budgets.values():
-        total += amount
-
-    print(f"\n{'Category':<18}{'Amount':<16}{'Total':<16}")
-    print('-'*50)
-    for category, amount in budgets.items():
-        print(f"{category:<16}: ${amount:>10,.2f}/${total:>10,.2f})")
+    month = datetime.today().strftime("%Y-%m")
+    print(f"\nBudget Progress for {month}\n")
+    for category, budget in sorted(budgets.items()):
+        spent = monthSpending(data, category, month)
+        print(f"{category:<16} {progressBar(spent, budget)} ${spent:,.2f} / ${budget:,.2f}")
 
 def setBudget(data):
     cata = chooseCategory(data)
@@ -227,11 +223,13 @@ def setBudget(data):
     data["budgets"][cata] = (amount)
     saveData(data)
 
-def progressBar(percentage):
-    barLength = 20
-    filledLength = int(barLength * percentage)
-    bar = '█' * filledLength + '-' * (barLength - filledLength)
-    return f"[{bar}] {percentage*100:.1f}%"
+def progressBar(spent, budget, width=20):
+    """Return a text progress bar for spending vs. budget."""
+    ratio = spent / budget if budget else 0
+    filled = min(width, int(ratio * width))
+    bar = "#" * filled + "-" * (width - filled)
+    flag = " OVER" if ratio > 1 else ""
+    return f"[{bar}] {ratio * 100:5.1f}%{flag}"
 #--------------------Main menu--------------------
 MENU = '''
 ==============================
