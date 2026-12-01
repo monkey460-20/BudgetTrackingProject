@@ -226,6 +226,12 @@ def setBudget(data):
     amount = getAmount()
     data["budgets"][cata] = (amount)
     saveData(data)
+
+def progressBar(percentage):
+    barLength = 20
+    filledLength = int(barLength * percentage)
+    bar = '█' * filledLength + '-' * (barLength - filledLength)
+    return f"[{bar}] {percentage*100:.1f}%"
 #--------------------Main menu--------------------
 MENU = '''
 ==============================

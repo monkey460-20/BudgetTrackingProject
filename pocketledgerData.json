@@ -1,0 +1,16 @@
+{
+  "transactions": {
+    "1": {
+      "id": 1,
+      "amount": 50.0,
+      "category": "Other",
+      "type": "expense",
+      "description": "",
+      "date": "2026-11-30"
+    }
+  },
+  "budgets": {
+    "Other": 100.0
+  },
+  "nextID": 2
+}
