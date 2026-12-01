@@ -1,3 +1,12 @@
+'''
+    Name: Joel Tsang,
+    ID: 017999839,
+    Class: CS2520.01
+    Group project
+
+'''
+
+
 import json
 import os
 from datetime import datetime
