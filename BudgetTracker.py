@@ -29,6 +29,8 @@ def loadData():
             data.setdefault("transactions", {})
             data.setdefault("budgets", {})
             data.setdefault("nextID", 1)
+            if isinstance(data["transactions"], list):
+                data["transactions"] = {str(t["id"]): t for t in data["transactions"]}
             if data["transactions"]:
                 highest = max(int(k) for k in data["transactions"])
                 data["nextID"] = max(data["nextID"], highest + 1)
@@ -255,9 +257,7 @@ def deleteTransaction(data):
         f"{t['id']:<5}{t['date']:<12}{t['type']:<9}{t['category']:<16}"
         f"{sign + '$' + format(t['amount'], ',.2f'):>11}  {t['description']}"
     )
-    confirm = input(
-        "Are you sure you would like to delete this transaction? (y/n): "
-    )
+    confirm = input("Are you sure you would like to delete this transaction? (y/n): ").strip().lower()
     if confirm == "y":
         data["transactions"].pop(transId)
         saveData(data)
