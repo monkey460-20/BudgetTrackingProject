@@ -59,67 +59,6 @@ def getTransaction(data, kind):
     date = getDate("Enter date in form of (YYYY-MM-DD or press enter for today): ")
     return category,date,amount,desc
 
-def addTransaction(data, kind):
-    """adds transaction to list of transactions"""
-    category, date, amount, desc = getTransaction(data, kind)
-    transID = data["nextID"]
-    data["nextID"] += 1
-    data["transactions"][str(transID)] = {
-        "id": transID,
-        "amount": amount,
-        "category": category,
-        "type": kind,
-        "description": desc,
-        "date": date
-    }
-    saveData(data)
-    print(f"Saved {kind}: ${amount:,.2f} in category '{category}' on {date}.")
-    if(kind == "expense"):
-        checkBudgetWarning(data, category, date)
-
-def deleteTransaction(data):
-    """ deletes transaction given id """
-    transId = input("Please enter the id of the transaction you would like to delete: ")
-    if(not transId.isdigit() or transId not in data['transactions']):
-        print("Invalid ID")
-        return
-    t = data['transactions'][transId]
-    print(f"\n{'ID':<5}{'Date':<12}{'Type':<9}{'Category':<16}"
-              f"{'Amount':>11}  Description")
-    print("-" * 70)
-    sign = "+" if t["type"] == "income" else "-"
-    print(f"{t['id']:<5}{t['date']:<12}{t['type']:<9}{t['category']:<16}"
-          f"{sign + '$' + format(t['amount'], ',.2f'):>11}  {t['description']}")
-    confirm = input("Are you sure you would like to delete this transaction? (y/n): ")
-    if(confirm == 'y'):
-        data['transactions'].pop(transId)
-        saveData(data)
-        print(f"Transaction id: ({transId}) removed successfully")
-    else:
-        print(f"Transaction id: ({transId}) not removed.")
-
-def setBudget(data):
-    cata = chooseCategory(data)
-    amount = getAmount()
-    data["budgets"][cata] = (amount)
-    saveData(data)
-
-def viewBudget(data):
-    budgets = data['budgets']
-    if(len(budgets) <= 0):
-        print('There are currently no budgets set, please set a budget.')
-        return
-    
-    total = 0
-    for amount in budgets.values():
-        total += amount
-
-    print(f"\n{'Category':<18}{'Amount':<16}{'Total':<16}")
-    print('-'*50)
-    for category, amount in budgets.items():
-        print(f"{category:<16}: ${amount:>10,.2f}/${total:>10,.2f})")
-
-
 #--------------------Input Helpers--------------------
 def chooseCategory(data):
     """Let the user pick an existing category or type a new one."""
@@ -135,25 +74,6 @@ def chooseCategory(data):
         if raw and not raw.isdigit():
             return raw.title()
         print("Invalid choice. Try again.")
-
-def viewTransactions(data):
-    """Show transactions, optionally filtered by month."""
-    print("\n--- Transactions ---")
-    raw = getMonth('all')
-    items = data["transactions"].values()
-    if raw:
-        items = [t for t in items if t["date"].startswith(raw)]
-    if not items:
-        print("No transactions found.")
-        return
-    items = sorted(items, key=lambda t: (t['date'],t['id']))
-    print(f"\n{'ID':<5}{'Date':<12}{'Type':<9}{'Category':<16}"
-          f"{'Amount':>11}  Description")
-    print("-" * 70)
-    for t in items:
-        sign = "+" if t["type"] == "income" else "-"
-        print(f"{t['id']:<5}{t['date']:<12}{t['type']:<9}{t['category']:<16}"
-              f"{sign + '$' + format(t['amount'], ',.2f'):>11}  {t['description']}")
         
 def getAmount():
     while True:
@@ -228,7 +148,84 @@ def monthlyReport(data):
         top = max(by_category, key=by_category.get)
         print(f"\nBiggest spending category: {top} (${by_category[top]:,.2f})")
     
+def addTransaction(data, kind):
+    """adds transaction to list of transactions"""
+    category, date, amount, desc = getTransaction(data, kind)
+    transID = data["nextID"]
+    data["nextID"] += 1
+    data["transactions"][str(transID)] = {
+        "id": transID,
+        "amount": amount,
+        "category": category,
+        "type": kind,
+        "description": desc,
+        "date": date
+    }
+    saveData(data)
+    print(f"Saved {kind}: ${amount:,.2f} in category '{category}' on {date}.")
+    if(kind == "expense"):
+        checkBudgetWarning(data, category, date)
 
+def viewTransactions(data):
+    """Show transactions, optionally filtered by month."""
+    print("\n--- Transactions ---")
+    raw = getMonth('all')
+    items = data["transactions"].values()
+    if raw:
+        items = [t for t in items if t["date"].startswith(raw)]
+    if not items:
+        print("No transactions found.")
+        return
+    items = sorted(items, key=lambda t: (t['date'],t['id']))
+    print(f"\n{'ID':<5}{'Date':<12}{'Type':<9}{'Category':<16}"
+          f"{'Amount':>11}  Description")
+    print("-" * 70)
+    for t in items:
+        sign = "+" if t["type"] == "income" else "-"
+        print(f"{t['id']:<5}{t['date']:<12}{t['type']:<9}{t['category']:<16}"
+              f"{sign + '$' + format(t['amount'], ',.2f'):>11}  {t['description']}")
+
+def deleteTransaction(data):
+    """ deletes transaction given id """
+    transId = input("Please enter the id of the transaction you would like to delete: ")
+    if(not transId.isdigit() or transId not in data['transactions']):
+        print("Invalid ID")
+        return
+    t = data['transactions'][transId]
+    print(f"\n{'ID':<5}{'Date':<12}{'Type':<9}{'Category':<16}"
+              f"{'Amount':>11}  Description")
+    print("-" * 70)
+    sign = "+" if t["type"] == "income" else "-"
+    print(f"{t['id']:<5}{t['date']:<12}{t['type']:<9}{t['category']:<16}"
+          f"{sign + '$' + format(t['amount'], ',.2f'):>11}  {t['description']}")
+    confirm = input("Are you sure you would like to delete this transaction? (y/n): ")
+    if(confirm == 'y'):
+        data['transactions'].pop(transId)
+        saveData(data)
+        print(f"Transaction id: ({transId}) removed successfully")
+    else:
+        print(f"Transaction id: ({transId}) not removed.")
+
+def viewBudget(data):
+    budgets = data['budgets']
+    if(len(budgets) <= 0):
+        print('There are currently no budgets set, please set a budget.')
+        return
+    
+    total = 0
+    for amount in budgets.values():
+        total += amount
+
+    print(f"\n{'Category':<18}{'Amount':<16}{'Total':<16}")
+    print('-'*50)
+    for category, amount in budgets.items():
+        print(f"{category:<16}: ${amount:>10,.2f}/${total:>10,.2f})")
+
+def setBudget(data):
+    cata = chooseCategory(data)
+    amount = getAmount()
+    data["budgets"][cata] = (amount)
+    saveData(data)
 #--------------------Main menu--------------------
 MENU = '''
 ==============================
