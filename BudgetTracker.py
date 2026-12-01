@@ -14,16 +14,7 @@ from datetime import datetime
 dataFile = "pocketledgerData.json"
 warningThreshold = 0.80  # warns when 80% of a category budget is used
 
-defaultCategories = [
-    "Food",
-    "Rent",
-    "Transportation",
-    "Entertainment",
-    "Utilities",
-    "Health",
-    "Shopping",
-    "Other",
-]
+defaultCategories = ["Food","Rent","Transportation","Entertainment","Utilities","Health","Shopping","Other",]
 
 # ---------------------------------------------------------------------------
 # This is basically where all the data is stored so the program actually remember your budget and stuff
