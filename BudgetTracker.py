@@ -6,11 +6,10 @@ Group project
 
 """
 
-from ast import While
 import json
-import os
-from datetime import date, datetime
 import math
+import os
+from datetime import datetime
 
 dataFile = "pocketledgerData.json"
 warningThreshold = 0.80  # warns when 80% of a category budget is used
