@@ -29,8 +29,11 @@ def loadData():
             data.setdefault("transactions", {})
             data.setdefault("budgets", {})
             data.setdefault("nextID", 1)
+            if data["transactions"]:
+                highest = max(int(k) for k in data["transactions"])
+                data["nextID"] = max(data["nextID"], highest + 1)
             return data
-        except (json.JSONDecodeError, OSError):
+        except (ValueError, OSError):
             print("Warning: could not read data file. Starting fresh.")
     return {"transactions": {}, "budgets": {}, "nextID": 1}
 
@@ -47,33 +50,32 @@ def saveData(data):
 # addTransaction
 # delete transaction
 # ---------------------------------------------------------------------------
-def getTransaction(data):
+def getTransaction(data, kind):
     """Prompts the user to input the details of a transaction"""
-    category = chooseCategory(data)
-    
+    category = "Income" if kind == "income" else chooseCategory(data)
     amount = getAmount()
-    
-    desc = input("Enter description: ")
-
-    date = input("Enter date in form of (YYYY-MM or press enter for today): ")
-    try:
-        date = datetime.strptime(date,"%Y-%m").strftime("%Y-%m")
-    except ValueError:
-        print("Invalid date, defaulting to today's date.")
-        date = datetime.today().strftime("%Y-%m")
+    desc = input("Enter description: ").strip()
+    date = getDate("Enter date in form of (YYYY-MM-DD or press enter for today): ")
     return category,date,amount,desc
 
-
-
-def addTransaction(data, type):
+def addTransaction(data, kind):
     """adds transaction to list of transactions"""
-    category, date, amount, desc = getTransaction(data)
-    if(category == 0):
-        return
-    data["nextID"]+=1
-    id = data["nextID"]
-    data["transactions"][id] = ({'id': id, 'amount': amount,'category': category,'type': type,'description': desc,'date': date})
+    category, date, amount, desc = getTransaction(data, kind)
+    transID = data["nextID"]
+    data["nextID"] += 1
+    data["transactions"][str(transID)] = {
+        "id": transID,
+        "amount": amount,
+        "category": category,
+        "type": kind,
+        "description": desc,
+        "date": date
+    }
     saveData(data)
+    print(f"Saved {kind}: ${amount:,.2f} in category '{category}' on {date}.")
+    if(kind == "expense"):
+        checkBudgetWarning(data, category, date)
+
 
 def deleteTransaction(data):
     """ deletes transaction given id """
@@ -234,7 +236,6 @@ MENU = '''
  7. Monthly report
  8. Exit
 '''
-
 
 def main():
     data = loadData()
