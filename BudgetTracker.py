@@ -207,25 +207,18 @@ def addTransaction(data, kind):
 
 def checkBudgetWarning(data, category, date):
     # no budget means no limit
-    limit = data["budgets"].get(category, float("inf"))
-    month = datetime.strptime(date, "%Y-%m-%d").strftime("%Y-%m")
-
-    current_spend = sum(
-        t["amount"]
-        for t in data["transactions"].values()
-        if (
-            t["type"] == "expense"
-            and t["category"] == category
-            and t["date"].startswith(month)
-        )
-    )
-
-    print(f"Current budget for {category} is ${limit:.2f}")
-    print(f"Current spend for {category} is ${current_spend:.2f}")
-    if current_spend < limit:
-        print("Within Budget.")
-    else:
-        print("Over Budget.")
+    budget = data["budgets"].get(category, float("inf"))
+    if not budget:
+        return
+    month = date[:7]
+    spent = monthSpending(data, month, category)
+    if spent > budget:
+        print(f"  !! OVER BUDGET: {category} is at ${spent:,.2f} "
+              f"of ${budget:,.2f} for {month} (over by ${spent - budget:,.2f}).")
+    elif spent >= budget * warningThreshold:
+        pct = spent / budget * 100
+        print(f"  ! Heads up: {category} has used {pct:.0f}% of its "
+              f"${budget:,.2f} budget for {month}.")
 
 
 def viewTransactions(data):
@@ -284,7 +277,7 @@ def deleteTransaction(data):
 
 def viewBudget(data):
     budgets = data["budgets"]
-    if len(budgets) <= 0:
+    if not budgets:
         print("There are currently no budgets set, please set a budget.")
         return
     month = datetime.today().strftime("%Y-%m")
