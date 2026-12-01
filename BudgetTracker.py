@@ -317,7 +317,6 @@ MENU = """
  5. Set a monthly budget
  6. View budget progress
  7. Monthly report
- 8. Total Spending for a Month,
  9. Exit
 """
 
@@ -334,13 +333,12 @@ def main():
         "5": lambda: setBudget(data),
         "6": lambda: viewBudget(data),
         "7": lambda: monthlyReport(data),
-        "8": lambda: monthSpending(data),
     }
 
     while True:
         print(MENU)
-        choice = input("Choose an option (1-9): ").strip()
-        if choice == "9":
+        choice = input("Choose an option (1-8): ").strip()
+        if choice == "8":
             saveData(data)
             print("Your data has been saved. Goodbye!")
             break
@@ -348,7 +346,7 @@ def main():
         if action:
             action()
         else:
-            print("Invalid option. Please enter a number from 1 to 9.")
+            print("Invalid option. Please enter a number from 1 to 8.")
 
 
 if __name__ == "__main__":
