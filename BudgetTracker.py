@@ -42,21 +42,16 @@ def getTransaction(data):
     """Prompts the user to input the details of a transaction"""
     category = chooseCategory(data)
     
-    amount = input("Enter amount spent/earned: ")
-    try:
-        amount = round(float(amount),2)
-    except ValueError:
-        print(f"Please enter a valid number")
-        return getTransaction()
+    amount = getAmount()
     
     desc = input("Enter description: ")
 
-    date = input("Enter date in form of (MM-DD-YYYY): ")
+    date = input("Enter date in form of (YYYY-MM): ")
     try:
-        date = datetime.strptime(date,"%m-%d-%Y").strftime("%m-%d-%Y")
+        date = datetime.strptime(date,"%Y-%m").strftime("%Y-%m")
     except ValueError:
         print("Invalid date, defaulting to today's date.")
-        date = datetime.today().strftime("%m-%d-%Y")
+        date = datetime.today().strftime("%Y-%m")
     return category,date,amount,desc
 
 
@@ -92,7 +87,13 @@ def deleteTransaction(data):
     else:
         print(f"Transaction id: ({id}) not removed.")
     saveData(data)
-        
+
+def setBudget(data):
+    cata = chooseCategory(data)
+    amount = getAmount()
+    data["budgets"] = {cata: amount}
+
+
 #--------------------Input Helpers--------------------
 def chooseCategory(data):
     """Let the user pick an existing category or type a new one."""
@@ -128,6 +129,15 @@ def viewTransactions(data):
         sign = "+" if t["type"] == "income" else "-"
         print(f"{t['id']:<5}{t['date']:<12}{t['type']:<9}{t['category']:<16}"
               f"{sign + '$' + format(t['amount'], ',.2f'):>11}  {t['description']}")
+        
+def getAmount():
+    amt = input("Enter amount: ")
+    try:
+        amt = round(float(amt),2)
+    except ValueError:
+        print(f"Please enter a valid number")
+        return getAmount()
+    return amt
 
 
 #--------------------Core features--------------------
