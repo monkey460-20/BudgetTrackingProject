@@ -1,6 +1,6 @@
 '''
-    Name: Joel Tsang,
-    ID: 017999839,
+    Name: Joel Tsang, Manraj Singh
+    ID: 017999839, 018817721
     Class: CS2520.01
     Group project
 
