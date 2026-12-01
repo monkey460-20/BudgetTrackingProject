@@ -308,7 +308,7 @@ MENU = """
  5. Set a monthly budget
  6. View budget progress
  7. Monthly report
- 9. Exit
+ 8. Exit
 """
 
 
