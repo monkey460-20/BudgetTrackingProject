@@ -149,7 +149,7 @@ def monthlyReport(data):
     """Generate a summary report for a month."""
     print("\n--- Monthly Report ---")
     month = getMonth('current')
-    items = [t for t in data["transactions"] if t["date"].startswith(month)]
+    items = [t for t in data["transactions"].values() if t["date"].startswith(month)]
     if not items:
         print(f"No transactions recorded for {month}.")
         return
