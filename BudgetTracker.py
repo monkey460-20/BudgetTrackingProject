@@ -76,28 +76,26 @@ def addTransaction(data, kind):
     if(kind == "expense"):
         checkBudgetWarning(data, category, date)
 
-
 def deleteTransaction(data):
     """ deletes transaction given id """
-    id_list = [key for key in data['transactions']]
-    id = input("Please enter the id of the transaction you would like to delete: ")
-    if(not id.isdigit() or id not in id_list):
+    transId = input("Please enter the id of the transaction you would like to delete: ")
+    if(not transId.isdigit() or transId not in data['transactions']):
         print("Invalid ID")
         return
-    t = data['transactions'][id]
+    t = data['transactions'][transId]
     print(f"\n{'ID':<5}{'Date':<12}{'Type':<9}{'Category':<16}"
               f"{'Amount':>11}  Description")
     print("-" * 70)
     sign = "+" if t["type"] == "income" else "-"
     print(f"{t['id']:<5}{t['date']:<12}{t['type']:<9}{t['category']:<16}"
           f"{sign + '$' + format(t['amount'], ',.2f'):>11}  {t['description']}")
-    confirm = input("Are you you would like to delete this transaction? (y/n): ")
+    confirm = input("Are you sure you would like to delete this transaction? (y/n): ")
     if(confirm == 'y'):
-        data['transactions'].pop(id)
-        print(f"Transaction id: ({id}) removed successfully")
+        data['transactions'].pop(transId)
+        saveData(data)
+        print(f"Transaction id: ({transId}) removed successfully")
     else:
-        print(f"Transaction id: ({id}) not removed.")
-    saveData(data)
+        print(f"Transaction id: ({transId}) not removed.")
 
 def setBudget(data):
     cata = chooseCategory(data)
@@ -157,9 +155,9 @@ def viewTransactions(data):
               f"{sign + '$' + format(t['amount'], ',.2f'):>11}  {t['description']}")
         
 def getAmount():
-    amt = input("Enter amount: $")
+    raw = input("Enter amount: $").strip().replace("$","").replace(",","")
     try:
-        amt = round(float(amt),2)
+        amt = round(float(raw),2)
     except ValueError:
         print(f"Please enter a valid number")
         return getAmount()
