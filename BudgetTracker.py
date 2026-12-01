@@ -91,7 +91,24 @@ def deleteTransaction(data):
 def setBudget(data):
     cata = chooseCategory(data)
     amount = getAmount()
-    data["budgets"] = {cata: amount}
+    data["budgets"][cata] = (amount)
+    saveData(data)
+
+def viewBudget(data):
+    #Food: 15.0% $150.00/$1,000.00
+    budgets = data['budgets']
+    if(len(budgets) <= 0):
+        print('There are currently no budgets set, please set a budget.')
+        return
+    
+    total = 0
+    for amount in budgets.values():
+        total += amount
+
+    print(f"\n{'Category':<18}{'Amount':<16}{'Total':<16}")
+    print('-'*50)
+    for category, amount in budgets.items():
+        print(f"{category:<16}: ${amount:>10,.2f}/${total:>10,.2f})")
 
 
 #--------------------Input Helpers--------------------
@@ -183,6 +200,7 @@ def monthlyReport(data):
 
         top = max(by_category, key=by_category.get)
         print(f"\nBiggest spending category: {top} (${by_category[top]:,.2f})")
+    
 
 #--------------------Main menu--------------------
 MENU = '''
