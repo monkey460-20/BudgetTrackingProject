@@ -113,7 +113,7 @@ def chooseCategory(data):
 def viewTransactions(data):
     """Show transactions, optionally filtered by month."""
     print("\n--- Transactions ---")
-    raw = input("Month to view (YYYY-MM, blank for all): ").strip()
+    raw = getMonth('all')
     items = data["transactions"].values()
     if raw:
         items = [t for t in items if t["date"].startswith(raw)]
@@ -138,12 +138,17 @@ def getAmount():
         return getAmount()
     return amt
 
+def getMonth(query):
+    raw = input(f"Month to view (YYYY-MM, blank for {query}): ").strip()
+    if query == 'current' and raw == '':
+        raw = datetime.today().strftime("%Y-%m")        
+    return raw
 
 #--------------------Core features--------------------
 def monthlyReport(data):
     """Generate a summary report for a month."""
     print("\n--- Monthly Report ---")
-    month = getMonth("Month (YYYY-MM, blank for current): ")
+    month = getMonth('current')
     items = [t for t in data["transactions"] if t["date"].startswith(month)]
     if not items:
         print(f"No transactions recorded for {month}.")
