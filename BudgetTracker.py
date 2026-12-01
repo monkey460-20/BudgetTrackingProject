@@ -1,6 +1,6 @@
 """
-Name: Joel Tsang, Manraj Singh
-ID: 017999839, 018817721
+Name: Joel Tsang, Manraj Singh, Sam Ly
+ID: 017999839, 018817721, 016723759
 Class: CS2520.01
 Group project
 
