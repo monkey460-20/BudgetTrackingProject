@@ -68,7 +68,7 @@ def addTransaction(data, type):
 
 def deleteTransaction(data):
     """ deletes transaction given id """
-    id_list = [key for dict in data['transactions'] for key in dict]
+    id_list = [key for key in data['transactions']]
     id = input("Please enter the id of the transaction you would like to delete: ")
     if(not id.isdigit() or id not in id_list):
         print("Invalid ID")
@@ -95,7 +95,6 @@ def setBudget(data):
     saveData(data)
 
 def viewBudget(data):
-    #Food: 15.0% $150.00/$1,000.00
     budgets = data['budgets']
     if(len(budgets) <= 0):
         print('There are currently no budgets set, please set a budget.')
