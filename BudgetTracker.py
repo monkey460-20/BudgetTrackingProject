@@ -7,6 +7,7 @@
 '''
 
 
+from ast import While
 import json
 import os
 from datetime import datetime
@@ -155,19 +156,27 @@ def viewTransactions(data):
               f"{sign + '$' + format(t['amount'], ',.2f'):>11}  {t['description']}")
         
 def getAmount():
-    raw = input("Enter amount: $").strip().replace("$","").replace(",","")
-    try:
-        amt = round(float(raw),2)
-    except ValueError:
-        print(f"Please enter a valid number")
-        return getAmount()
-    return amt
+    while True:
+        raw = input("Enter amount: $").strip().replace("$","").replace(",","")
+        try:
+            amt = round(float(raw),2)
+        except ValueError:
+            print(f"Please enter a valid number")
+            continue
+        if not math.isfinite(amt) or amt <= 0:
+            print("Please enter a number > 0.")
+            continue
+        return amt
 
 def getMonth(query):
-    raw = input(f"Month to view (YYYY-MM, blank for {query}): ").strip()
-    if query == 'current' and raw == '':
-        raw = datetime.today().strftime("%Y-%m")        
-    return raw
+    while True:
+        raw = input(f"Month to view (YYYY-MM, blank for {query}): ").strip()
+        if raw == '':
+            return datetime.today if query == 'current' else ''
+        try:
+            return datetime.strptime(raw, "%Y-%m").strftime("%Y-%m")
+        except ValueError:
+            print("Use the format YYYY-MM (e.g., 2026-10).")
 
 def getDate(prompt):
     """Prompt for a date in YYYY-MM-DD format. Blank means today."""
