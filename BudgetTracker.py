@@ -46,7 +46,7 @@ def getTransaction(data):
     
     desc = input("Enter description: ")
 
-    date = input("Enter date in form of (YYYY-MM): ")
+    date = input("Enter date in form of (YYYY-MM or press enter for today): ")
     try:
         date = datetime.strptime(date,"%Y-%m").strftime("%Y-%m")
     except ValueError:
@@ -146,7 +146,7 @@ def viewTransactions(data):
               f"{sign + '$' + format(t['amount'], ',.2f'):>11}  {t['description']}")
         
 def getAmount():
-    amt = input("Enter amount: ")
+    amt = input("Enter amount: $")
     try:
         amt = round(float(amt),2)
     except ValueError:
@@ -160,6 +160,16 @@ def getMonth(query):
         raw = datetime.today().strftime("%Y-%m")        
     return raw
 
+def getDate(prompt):
+    """Prompt for a date in YYYY-MM-DD format. Blank means today."""
+    while True:
+        raw = input(prompt).strip()
+        if raw == "":
+            return datetime.now().strftime("%Y-%m-%d")
+        try:
+            return datetime.strptime(raw, "%Y-%m-%d").strftime("%Y-%m-%d")
+        except ValueError:
+            print("Use the format YYYY-MM-DD (e.g., 2026-10-29).")
 #--------------------Core features--------------------
 def monthlyReport(data):
     """Generate a summary report for a month."""
