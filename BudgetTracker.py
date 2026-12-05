@@ -1,6 +1,6 @@
 """
-Name: Joel Tsang, Manraj Singh, Sam Ly
-ID: 017999839, 018817721, 016723759
+Name: Joel Tsang, Manraj Singh, Sam Ly, Artin Ohanian
+ID: 017999839, 018817721, 016723759, 016852004
 Class: CS2520.01
 Group project
 
@@ -295,7 +295,40 @@ def progressBar(spent, budget, width=20):
     flag = " OVER" if ratio > 1 else ""
     return f"[{bar}] {ratio * 100:5.1f}%{flag}"
 
+# --------------------Additional features--------------------
 
+def viewBalance(data):
+    income = 0
+    expenses = 0
+
+    for t in data["transactions"].values():
+        if t["type"] == "income":
+            income += t["amount"]
+        else:
+            expenses += t["amount"]
+
+    print("\n--- Total Balance ---")
+    print(f"Total income: ${income:.2f}")
+    print(f"Total expenses: ${expenses:.2f}")
+    print(f"Remaining balance: ${income - expenses:.2f}")
+
+
+def searchTransactions(data):
+    keyword = input("Enter a keyword: ").strip().lower()
+    found = False
+
+    for t in data["transactions"].values():
+        if keyword in t["description"].lower() or keyword in t["category"].lower():
+            print(f"ID: {t['id']}")
+            print(f"Description: {t['description']}")
+            print(f"Category: {t['category']}")
+            print(f"Amount: ${t['amount']:.2f}")
+            print(f"Date: {t['date']}")
+            print()
+            found = True
+
+    if found == False:
+        print("No matching transactions found.")
 # --------------------Main menu--------------------
 MENU = """
 ==============================
@@ -308,7 +341,9 @@ MENU = """
  5. Set a monthly budget
  6. View budget progress
  7. Monthly report
- 8. Exit
+ 8. View total balance
+ 9. Search transactions
+10. Exit
 """
 
 
@@ -324,12 +359,14 @@ def main():
         "5": lambda: setBudget(data),
         "6": lambda: viewBudget(data),
         "7": lambda: monthlyReport(data),
+        "8": lambda: viewBalance(data),
+        "9": lambda: searchTransactions(data),
     }
 
     while True:
         print(MENU)
-        choice = input("Choose an option (1-8): ").strip()
-        if choice == "8":
+        choice = input("Choose an option (1-10): ").strip()
+        if choice == "10":
             saveData(data)
             print("Your data has been saved. Goodbye!")
             break
@@ -337,7 +374,7 @@ def main():
         if action:
             action()
         else:
-            print("Invalid option. Please enter a number from 1 to 8.")
+            print("Invalid option. Please enter a number from 1 to 10.")
 
 
 if __name__ == "__main__":
